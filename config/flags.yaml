@@ -1,0 +1,6 @@
+# Flag coordinates (in map frame).
+# Empty list by default — add flags at runtime by clicking "Publish Point" in RViz.
+# (Or pre-populate this list with known coordinates.)
+flags: []
+
+capture_radius: 0.30   # meters — flag considered captured within this distance

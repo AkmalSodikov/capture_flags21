@@ -1,0 +1,38 @@
+<!--
+  Physical-robot launch: run this on the PC that talks to the TurtleBot3.
+  Assumes turtlebot3_bringup has already been launched ON THE ROBOT:
+      ssh ubuntu@<robot_ip>
+      roslaunch turtlebot3_bringup turtlebot3_robot.launch
+  Also set TURTLEBOT3_MODEL=burger and ROS_MASTER_URI/ROS_HOSTNAME correctly.
+-->
+<launch>
+  <arg name="map_file" default="$(find capture_the_flags)/maps/my_map.yaml"/>
+  <arg name="flags_file" default="$(find capture_the_flags)/config/flags.yaml"/>
+  <arg name="open_rviz" default="true"/>
+
+  <!-- TurtleBot3 URDF + robot_state_publisher (needed for RViz to show the robot) -->
+  <include file="$(find turtlebot3_bringup)/launch/turtlebot3_remote.launch">
+    <arg name="model" value="burger"/>
+  </include>
+
+  <!-- Map server -->
+  <node pkg="map_server" name="map_server" type="map_server" args="$(arg map_file)"/>
+
+  <!-- AMCL for localization -->
+  <include file="$(find turtlebot3_navigation)/launch/amcl.launch"/>
+
+  <!-- move_base for path planning + obstacle avoidance -->
+  <include file="$(find turtlebot3_navigation)/launch/move_base.launch">
+    <arg name="model" value="burger"/>
+  </include>
+
+  <!-- RViz -->
+  <group if="$(arg open_rviz)">
+    <node pkg="rviz" type="rviz" name="rviz" required="true"
+          args="-d $(find turtlebot3_navigation)/rviz/turtlebot3_navigation.rviz"/>
+  </group>
+
+  <!-- Flag capture node -->
+  <rosparam command="load" file="$(arg flags_file)" ns="flag_capture"/>
+  <node pkg="capture_the_flags" type="flag_capture.py" name="flag_capture" output="screen"/>
+</launch>

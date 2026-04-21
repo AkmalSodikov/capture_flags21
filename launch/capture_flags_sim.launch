@@ -1,0 +1,18 @@
+<!--
+  Simulation launch: full Gazebo + navigation + flag capture stack.
+  Use this to test BEFORE running on the physical robot.
+-->
+<launch>
+  <arg name="map_file"   default="$(find capture_the_flags)/maps/my_map.yaml"/>
+  <arg name="flags_file" default="$(find capture_the_flags)/config/flags.yaml"/>
+  <arg name="world"      default="world"/>  <!-- world | house | empty_world | stage_1..4 -->
+
+  <!-- Gazebo -->
+  <include file="$(find turtlebot3_gazebo)/launch/turtlebot3_$(arg world).launch"/>
+
+  <!-- Map + AMCL + move_base via standard turtlebot3 navigation stack -->
+  <include file="$(find capture_the_flags)/launch/capture_flags.launch">
+    <arg name="map_file"   value="$(arg map_file)"/>
+    <arg name="flags_file" value="$(arg flags_file)"/>
+  </include>
+</launch>
